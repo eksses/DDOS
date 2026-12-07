@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""MHDDoS - Layer 4/7 stress-testing toolkit.
+"""Eksse DDOS — network testing toolkit.
 
 For authorized testing and educational use only. Do not use this tool
 against systems you do not own or have explicit permission to test.
@@ -12,6 +12,7 @@ import argparse
 import importlib
 import os
 import sys
+import webbrowser
 from base64 import b64encode
 from collections.abc import Callable, Iterator
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -41,7 +42,7 @@ from socket import (
 )
 from ssl import CERT_NONE, PROTOCOL_TLS_CLIENT, SSLContext, TLSVersion
 from struct import pack
-from subprocess import run
+from subprocess import Popen, run
 from threading import Event, Lock, Thread
 from time import sleep, time
 from typing import Any, Never, Optional
@@ -366,14 +367,38 @@ def run_web_panel() -> None:
     else:
         command = ["bash", str(WEB_SCRIPTS / "start.sh")]
 
-    code = 0
+    host = os.getenv("WEB_HOST", "127.0.0.1")
+    port = int(os.getenv("WEB_PORT", "5000"))
+    url = f"http://{host}:{port}"
 
     try:
-        code = run(command, cwd=WEB_DIR, check=False).returncode
+        process = Popen(command, cwd=WEB_DIR)
     except OSError as exc:
         die(f"Cannot start the web panel: {exc}")
 
-    raise SystemExit(code)
+    print(f"Eksse DDOS dashboard starting at {url}")
+    # Wait briefly for the local panel to accept connections before opening it.
+    ready = False
+    for _ in range(50):
+        if process.poll() is not None:
+            break
+        try:
+            with socket(AF_INET, SOCK_STREAM) as connection:
+                connection.settimeout(0.2)
+                connection.connect((host, port))
+            ready = True
+            break
+        except OSError:
+            sleep(0.2)
+
+    if ready:
+        print("Dashboard is ready. Opening it in your browser...")
+        with suppress(Exception):
+            webbrowser.open(url)
+    else:
+        print(f"The dashboard did not become ready yet. Open {url} when the server is available.")
+
+    raise SystemExit(process.wait())
 
 
 class Counter:
