@@ -13,7 +13,7 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 function initTheme() {
-    const savedTheme = localStorage.getItem("mhddos_theme") || "dark";
+    const savedTheme = localStorage.getItem("eksse_ddos_theme") || "dark";
     document.documentElement.setAttribute("data-theme", savedTheme);
     updateThemeButton(savedTheme);
 }
@@ -48,7 +48,7 @@ function toggleTheme() {
     const current = document.documentElement.getAttribute("data-theme") || "dark";
     const target = current === "dark" ? "light" : "dark";
     document.documentElement.setAttribute("data-theme", target);
-    localStorage.setItem("mhddos_theme", target);
+    localStorage.setItem("eksse_ddos_theme", target);
     updateThemeButton(target);
 }
 
@@ -74,14 +74,14 @@ function switchTab(tabId) {
         targetPane.classList.add("active");
 
         const titles = {
-            dashboard: ["Painel Geral", "Métricas do sistema e visão integrada do MHDDoS"],
+            dashboard: ["Painel Geral", "Métricas do sistema e visão integrada do Eksse DDOS"],
             launcher: ["Execução de Métodos", "Configuração de operações Layer 4 e Layer 7"],
             "active-attacks": ["Tarefas Ativas", "Monitoramento e controle de instâncias em execução"],
             tools: ["Ferramentas de Rede", "Testes de conectividade, resolução e diagnósticos"],
             console: ["Terminal de Logs", "Visualização em tempo real das mensagens e eventos"]
         };
 
-        const info = titles[tabId] || ["MHDDoS", "Painel de Controle"];
+        const info = titles[tabId] || ["Eksse DDOS", "Painel de Controle"];
         document.getElementById("pageTitle").textContent = info[0];
         document.getElementById("pageSubtitle").textContent = info[1];
     }
